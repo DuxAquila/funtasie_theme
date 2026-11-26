@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 defined('ABSPATH') || exit;
 
-const FUNTASIE_VERSION = '1.0.0';
+const FUNTASIE_VERSION = '1.1.0';
 
 add_action('after_setup_theme', static function (): void {
     add_theme_support('editor-styles');
@@ -58,3 +58,22 @@ add_shortcode('funtasie_badge', static function (array|string $atts): string {
 <div class="fx-badge" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="fx-badge-circle" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs><circle cx="100" cy="100" r="98" fill="#FFFBF6" stroke="#1F1B1A" stroke-width="3"/><g class="fx-badge-ring"><text font-family="Manrope, sans-serif" font-size="17" font-weight="800" fill="#1F1B1A"><textPath href="#fx-badge-circle" textLength="458" lengthAdjust="spacing">{$text}</textPath></text></g><circle class="fx-badge-core" cx="100" cy="100" r="44"/><path d="M100 76l6.5 16.5L124 100l-17.5 7.5L100 124l-6.5-16.5L76 100l17.5-7.5z" fill="#1F1B1A"/></svg></div>
 SVG;
 });
+
+/**
+ * Künstler ohne Porträtfoto: ovaler Platzhalter mit Initiale statt Lücke im Raster.
+ * Auf der Einzelseite bleibt es leer – dort blendet das CSS die Spalte aus.
+ */
+add_filter('render_block_core/post-featured-image', static function (string $html, array $block, WP_Block $instance): string {
+    $class = (string) ($block['attrs']['className'] ?? '');
+    $post_id = (int) ($instance->context['postId'] ?? 0);
+    if (trim($html) !== '' || !str_contains($class, 'fx-portrait') || !$post_id || is_singular('artist') && $post_id === get_queried_object_id()) {
+        return $html;
+    }
+    $title = get_the_title($post_id);
+    return sprintf(
+        '<figure class="wp-block-post-featured-image fx-portrait fx-portrait--empty"><a href="%s" aria-label="%s"><span aria-hidden="true">%s</span></a></figure>',
+        esc_url(get_permalink($post_id)),
+        esc_attr($title),
+        esc_html(mb_strtoupper(mb_substr(wp_strip_all_tags($title), 0, 1)))
+    );
+}, 10, 3);

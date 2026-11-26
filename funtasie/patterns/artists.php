@@ -27,13 +27,13 @@
 <!-- /wp:buttons --></div>
 <!-- /wp:group -->
 
-<!-- wp:query {"queryId":10,"query":{"perPage":3,"postType":"artist","inherit":false},"align":"wide","className":"fx-artists"} -->
-<div class="wp-block-query alignwide fx-artists"><!-- wp:post-template {"layout":{"type":"grid","columnCount":3,"minimumColumnWidth":"16rem"}} -->
-<!-- wp:post-featured-image {"aspectRatio":"4/5"} /-->
+<!-- wp:query {"queryId":10,"query":{"perPage":4,"postType":"artist","inherit":false},"align":"wide","className":"fx-artists"} -->
+<div class="wp-block-query alignwide fx-artists"><!-- wp:post-template {"layout":{"type":"grid","columnCount":4,"minimumColumnWidth":"9rem"}} -->
+<!-- wp:post-featured-image {"aspectRatio":"4/5","className":"fx-portrait"} /-->
 
-<!-- wp:post-title {"isLink":true,"fontSize":"large"} /-->
+<!-- wp:post-title {"textAlign":"center","isLink":true,"fontSize":"large"} /-->
 
-<!-- wp:post-terms {"term":"style","separator":" · "} /-->
+<!-- wp:post-terms {"term":"style","textAlign":"center","separator":" · "} /-->
 <!-- /wp:post-template --></div>
 <!-- /wp:query --></div>
 <!-- /wp:group -->

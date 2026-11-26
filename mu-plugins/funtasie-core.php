@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Funtasie Core
  * Description: Fachlogik für funtasie-tattoo.de – Künstler, Studio-Daten, SEO, Upload-Limits, Hardening, SMTP. Theme-unabhängig.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires PHP: 8.1
  */
 
@@ -24,6 +24,7 @@ final class Funtasie_Core
         add_action('admin_init', [self::class, 'register_setting']);
         add_action('add_meta_boxes', [self::class, 'artist_meta_box']);
         add_action('save_post_artist', [self::class, 'save_artist_meta']);
+        add_filter('wp_insert_post_data', [self::class, 'artist_menu_order']);
         add_filter('query_loop_block_query_vars', [self::class, 'artist_query_order'], 10, 2);
         add_action('pre_get_posts', [self::class, 'artist_archive_order']);
         add_action('wp_head', [self::class, 'head_meta'], 1);
@@ -192,6 +193,10 @@ final class Funtasie_Core
                 'edit_item'     => 'Künstler bearbeiten',
                 'all_items'     => 'Alle Künstler',
                 'menu_name'     => 'Künstler',
+                'featured_image'        => 'Porträtfoto',
+                'set_featured_image'    => 'Porträtfoto festlegen',
+                'remove_featured_image' => 'Porträtfoto entfernen',
+                'use_featured_image'    => 'Als Porträtfoto verwenden',
             ],
             'public'        => true,
             'show_in_rest'  => true,
@@ -199,7 +204,7 @@ final class Funtasie_Core
             'menu_position' => 4,
             'has_archive'   => 'kuenstler',
             'rewrite'       => ['slug' => 'kuenstler', 'with_front' => false],
-            'supports'      => ['title', 'editor', 'thumbnail', 'excerpt', 'page-attributes', 'revisions'],
+            'supports'      => ['title', 'editor', 'thumbnail', 'revisions'],
             'template'      => [
                 ['core/paragraph', ['placeholder' => 'Ein paar Sätze über dich: Stil, Erfahrung, was du am liebsten stichst …']],
                 ['core/gallery', ['className' => 'fx-gallery', 'columns' => 3, 'linkTo' => 'none', 'sizeSlug' => 'medium_large']],
@@ -210,14 +215,20 @@ final class Funtasie_Core
             'labels' => [
                 'name'          => 'Stile',
                 'singular_name' => 'Stil',
+                'menu_name'     => 'Stile',
                 'add_new_item'  => 'Neuen Stil hinzufügen',
+                'new_item_name' => 'Name des Stils',
+                'parent_item'   => 'Übergeordneter Stil',
             ],
             'public'            => true,
             'show_in_rest'      => true,
             'show_admin_column' => true,
-            'hierarchical'      => false,
+            // hierarchisch = Häkchen-Liste im Editor statt Freitextfeld
+            'hierarchical'      => true,
             'rewrite'           => ['slug' => 'stil', 'with_front' => false],
         ]);
+
+        self::seed_styles();
 
         register_post_meta('artist', 'instagram', [
             'type'              => 'string',
@@ -235,22 +246,56 @@ final class Funtasie_Core
         return preg_replace('/[^A-Za-z0-9._]/', '', ltrim($value, '@/')) ?? '';
     }
 
+    /** Gängige Stile einmalig anlegen, damit man nur noch Häkchen setzen muss. */
+    private static function seed_styles(): void
+    {
+        if (get_option('funtasie_styles_seeded')) {
+            return;
+        }
+        $styles = ['Fine Line', 'Dotwork', 'Blackwork', 'Dark Chaos', 'Realistic', 'Color', 'Neo Traditional', 'Traditional', 'Lettering', 'Mandala', 'Ornamental', 'Cover-up', 'Piercing'];
+        foreach ($styles as $name) {
+            if (!term_exists($name, 'style')) {
+                wp_insert_term($name, 'style');
+            }
+        }
+        update_option('funtasie_styles_seeded', 1, false);
+    }
+
     public static function artist_meta_box(): void
     {
-        add_meta_box('funtasie-artist', 'Instagram', static function (WP_Post $post): void {
+        add_meta_box('funtasie-artist', 'Steckbrief', static function (WP_Post $post): void {
             wp_nonce_field('funtasie_artist', 'funtasie_artist_nonce');
             printf(
-                '<p><label for="fa-ig">Instagram-Name (ohne @)</label><br><input id="fa-ig" name="funtasie_instagram" value="%s" class="widefat" placeholder="z. B. funtasie_tattoo"></p>',
+                '<p><label for="fa-ig"><strong>Instagram-Name</strong> (ohne @)</label><br><input id="fa-ig" name="funtasie_instagram" value="%s" class="widefat" placeholder="z. B. funtasie_tattoo"></p>',
                 esc_attr((string) get_post_meta($post->ID, 'instagram', true))
             );
-        }, 'artist', 'side');
+            printf(
+                '<p><label for="fa-order"><strong>Reihenfolge</strong></label><br><input id="fa-order" type="number" name="funtasie_menu_order" value="%d" class="small-text" min="0" step="1"> <span class="description">kleinere Zahl = weiter vorne</span></p>',
+                (int) $post->menu_order
+            );
+            echo '<p class="description">Porträtfoto: oben in dieser Seitenleiste unter „Porträtfoto festlegen“.<br>Stile: im Bereich „Stile“ Häkchen setzen.</p>';
+        }, 'artist', 'side', 'high');
+    }
+
+    private static function artist_nonce_ok(): bool
+    {
+        return isset($_POST['funtasie_artist_nonce'])
+            && wp_verify_nonce(sanitize_key(wp_unslash($_POST['funtasie_artist_nonce'])), 'funtasie_artist');
+    }
+
+    /** Reihenfolge direkt in menu_order schreiben (ohne zweites Speichern). */
+    public static function artist_menu_order(array $data): array
+    {
+        if ($data['post_type'] === 'artist' && isset($_POST['funtasie_menu_order']) && self::artist_nonce_ok()) {
+            $data['menu_order'] = max(0, (int) $_POST['funtasie_menu_order']);
+        }
+        return $data;
     }
 
     public static function save_artist_meta(int $post_id): void
     {
         if (
-            !isset($_POST['funtasie_artist_nonce'])
-            || !wp_verify_nonce(sanitize_key(wp_unslash($_POST['funtasie_artist_nonce'])), 'funtasie_artist')
+            !self::artist_nonce_ok()
             || (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE)
             || !current_user_can('edit_post', $post_id)
         ) {

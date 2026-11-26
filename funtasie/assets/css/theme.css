@@ -30,11 +30,19 @@ img { height: auto; }
 	position: sticky;
 	top: 0;
 	z-index: 50;
+	border-bottom: 1px solid transparent;
+	transition: border-color .3s, box-shadow .3s;
+}
+/* Milchglas auf einem Pseudo-Element, NICHT auf dem Header selbst:
+   backdrop-filter am Header würde das fixierte Handy-Menü in die Header-Leiste sperren. */
+.fx-header::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
 	background: rgb(255 251 246 / 0.82);
 	-webkit-backdrop-filter: saturate(1.6) blur(14px);
 	backdrop-filter: saturate(1.6) blur(14px);
-	border-bottom: 1px solid transparent;
-	transition: border-color .3s, box-shadow .3s;
 }
 .admin-bar .fx-header { top: var(--wp-admin--admin-bar--height, 0px); }
 .fx-header.is-scrolled { border-bottom-color: var(--fx-line); box-shadow: 0 6px 20px rgb(31 27 26 / 0.05); }
@@ -59,9 +67,31 @@ img { height: auto; }
 	.fx-header .wp-block-navigation .current-menu-item > .wp-block-navigation-item__content::after { transform: scaleX(1); }
 }
 .wp-block-navigation__responsive-container.is-menu-open {
-	padding: 1.5rem;
+	padding: 1.25rem clamp(1.25rem, 5vw, 2.5rem) 2rem !important;
 	background: var(--wp--preset--color--base) !important;
+	/* Header-Menü ist rechtsbündig – im Overlay alles linksbündig */
+	--navigation-layout-justification-setting: flex-start;
+	--navigation-layout-justify: flex-start;
+	--navigation-layout-align: flex-start;
+	text-align: left;
 }
+.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item { align-items: flex-start !important; }
+.admin-bar .wp-block-navigation__responsive-container.is-menu-open { top: var(--wp-admin--admin-bar--height, 0px); }
+.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content {
+	align-items: flex-start !important;
+	gap: 1.1rem;
+	padding-top: 3.5rem;
+}
+.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container { align-items: flex-start !important; gap: 1.1rem; }
+.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container { padding: .6rem 0 0 1rem !important; gap: .6rem; }
+.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+	font-family: var(--wp--preset--font-family--body);
+	font-size: 1.1rem;
+	font-weight: 700;
+}
+.wp-block-navigation__responsive-container-close svg, .wp-block-navigation__responsive-container-open svg { width: 30px; height: 30px; }
+/* Schnellzugriff-Leiste nicht über das offene Menü legen */
+body:has(.wp-block-navigation__responsive-container.is-menu-open) .fx-actionbar { display: none; }
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content {
 	font-family: var(--wp--preset--font-family--display);
 	font-size: 2rem;

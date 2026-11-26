@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 defined('ABSPATH') || exit;
 
-const FUNTASIE_VERSION = '1.1.0';
+const FUNTASIE_VERSION = '1.1.1';
 
 add_action('after_setup_theme', static function (): void {
     add_theme_support('editor-styles');

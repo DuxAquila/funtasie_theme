@@ -1,0 +1,419 @@
+/* ==========================================================================
+   Funtasie – Effekte & Feinschliff
+   Alles, was theme.json nicht abbilden kann. Kein Framework, keine Abhängigkeiten.
+   Bewegung nur bei prefers-reduced-motion: no-preference.
+   ========================================================================== */
+
+:root {
+	--fx-ink: var(--wp--preset--color--ink);
+	--fx-coral: var(--wp--preset--color--coral);
+	--fx-line: #E4D9CC;
+	--fx-radius: var(--wp--custom--radius--medium);
+	--fx-ease: cubic-bezier(.2, .8, .2, 1);
+	--fx-actionbar-h: 0px;
+}
+
+@view-transition { navigation: auto; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+.wp-site-blocks { overflow-x: clip; }
+body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--wp--preset--color--blush); color: var(--fx-ink); }
+img { height: auto; }
+:where(a, button, summary):focus-visible { outline: 2px solid var(--wp--preset--color--coral-dark); outline-offset: 3px; border-radius: 4px; }
+
+.screen-reader-text:focus { clip: auto !important; clip-path: none; height: auto; width: auto; z-index: 100000; }
+
+/* --- Header ------------------------------------------------------------ */
+
+.fx-header {
+	position: sticky;
+	top: 0;
+	z-index: 50;
+	background: rgb(255 251 246 / 0.82);
+	-webkit-backdrop-filter: saturate(1.6) blur(14px);
+	backdrop-filter: saturate(1.6) blur(14px);
+	border-bottom: 1px solid transparent;
+	transition: border-color .3s, box-shadow .3s;
+}
+.admin-bar .fx-header { top: var(--wp-admin--admin-bar--height, 0px); }
+.fx-header.is-scrolled { border-bottom-color: var(--fx-line); box-shadow: 0 6px 20px rgb(31 27 26 / 0.05); }
+
+.fx-logo { display: inline-flex; align-items: center; gap: .55rem; }
+.fx-logo .wp-block-site-logo img { max-height: 44px; width: auto; }
+
+.wp-block-navigation .wp-block-navigation-item__content { position: relative; }
+@media (min-width: 782px) {
+	.fx-header .wp-block-navigation .wp-block-navigation-item__content::after {
+		content: "";
+		position: absolute;
+		left: 0; right: 0; bottom: -4px;
+		height: 2px;
+		background: var(--fx-coral);
+		border-radius: 2px;
+		transform: scaleX(0);
+		transform-origin: left;
+		transition: transform .35s var(--fx-ease);
+	}
+	.fx-header .wp-block-navigation .wp-block-navigation-item__content:hover::after,
+	.fx-header .wp-block-navigation .current-menu-item > .wp-block-navigation-item__content::after { transform: scaleX(1); }
+}
+.wp-block-navigation__responsive-container.is-menu-open {
+	padding: 1.5rem;
+	background: var(--wp--preset--color--base) !important;
+}
+.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content {
+	font-family: var(--wp--preset--font-family--display);
+	font-size: 2rem;
+	font-weight: 600;
+}
+
+/* --- Öffnungsstatus-Pill ---------------------------------------------- */
+
+.fx-status {
+	display: inline-flex;
+	align-items: center;
+	gap: .5rem;
+	padding: .35rem .8rem;
+	border-radius: 999px;
+	font-size: .875rem;
+	font-weight: 700;
+	background: var(--wp--preset--color--sand);
+	color: var(--fx-ink);
+	white-space: nowrap;
+}
+.fx-status::before {
+	content: "";
+	width: .55rem; height: .55rem;
+	border-radius: 50%;
+	background: var(--wp--preset--color--muted);
+}
+.fx-status.is-open { background: var(--wp--preset--color--mint); }
+.fx-status.is-open::before { background: #1F8A5B; box-shadow: 0 0 0 0 rgb(31 138 91 / .5); }
+
+/* --- Typo-Gimmicks ----------------------------------------------------- */
+
+.is-style-eyebrow {
+	font-family: var(--wp--preset--font-family--body) !important;
+	font-size: .8rem !important;
+	font-weight: 800 !important;
+	letter-spacing: .14em !important;
+	text-transform: uppercase;
+	color: var(--wp--preset--color--coral-dark);
+}
+
+/* Handgezeichnete Unterstreichung: <em> in Überschriften der Klasse fx-scribble */
+.fx-scribble em,
+.fx-scribble mark {
+	font-style: normal;
+	color: inherit;
+	background-color: transparent;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M2 9c30-6 60-7 98-4s70 4 98-2' fill='none' stroke='%23E8604F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: 0 92%;
+	background-size: 100% .32em;
+	padding-bottom: .08em;
+}
+
+/* --- Buttons ----------------------------------------------------------- */
+
+.wp-block-button__link {
+	transition: transform .25s var(--fx-ease), box-shadow .25s var(--fx-ease), background-color .2s, color .2s;
+}
+.wp-block-button__link:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--fx-ink); }
+.wp-block-button__link:active { transform: translate(0, 0); box-shadow: 0 0 0 var(--fx-ink); }
+
+.is-style-coral .wp-block-button__link { background: var(--fx-coral); color: var(--fx-ink); }
+.is-style-coral .wp-block-button__link:hover { background: var(--wp--preset--color--white); }
+.is-style-outline .wp-block-button__link { background: transparent; color: var(--fx-ink); border-color: var(--fx-ink); }
+.is-style-outline .wp-block-button__link:hover { background: var(--wp--preset--color--white); color: var(--fx-ink); }
+
+/* --- Karten ------------------------------------------------------------ */
+
+.is-style-card {
+	background: var(--wp--preset--color--white);
+	border-radius: var(--fx-radius);
+	box-shadow: var(--wp--preset--shadow--soft);
+}
+.is-style-pop-card {
+	border: 2px solid var(--fx-ink);
+	border-radius: var(--fx-radius);
+	transition: transform .3s var(--fx-ease), box-shadow .3s var(--fx-ease);
+}
+.is-style-pop-card:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--fx-ink); }
+
+/* Ganze Karte klickbar, wenn ein Link mit .fx-stretch drin ist */
+.fx-has-link { position: relative; }
+.fx-has-link .fx-stretch a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+
+/* --- Bilder ------------------------------------------------------------ */
+
+.is-style-blob img {
+	border-radius: 62% 38% 46% 54% / 48% 44% 56% 52% !important;
+	aspect-ratio: 4 / 5;
+	object-fit: cover;
+}
+.is-style-tilt img { transform: rotate(-2.5deg); border-radius: var(--fx-radius); box-shadow: 8px 8px 0 var(--fx-ink); transition: transform .4s var(--fx-ease); }
+.is-style-tilt:nth-child(even) img { transform: rotate(2deg); }
+.is-style-tilt img:hover { transform: rotate(0) scale(1.02); }
+
+/* --- Hero -------------------------------------------------------------- */
+
+.fx-hero { position: relative; overflow: clip; isolation: isolate; }
+.fx-hero::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	/* Reine Gradients statt Blur-Filter: kostet beim Scrollen keine GPU-Zeit. */
+	background:
+		radial-gradient(42rem 34rem at 92% 18%, var(--wp--preset--color--blush), transparent 70%),
+		radial-gradient(30rem 26rem at 0% 100%, var(--wp--preset--color--mint), transparent 70%);
+	-webkit-mask-image: linear-gradient(to bottom, transparent, #000 6rem);
+	mask-image: linear-gradient(to bottom, transparent, #000 6rem);
+}
+
+.fx-hero-media { position: relative; }
+.fx-badge {
+	position: absolute;
+	width: clamp(96px, 22vw, 140px);
+	aspect-ratio: 1;
+	right: -6px;
+	bottom: 8%;
+	color: var(--fx-ink);
+}
+.fx-badge svg { width: 100%; height: 100%; display: block; }
+.fx-badge .fx-badge-core { fill: var(--fx-coral); }
+
+/* --- Laufband ---------------------------------------------------------- */
+
+.fx-marquee {
+	overflow: hidden;
+	background: var(--fx-ink);
+	color: var(--wp--preset--color--base);
+	transform: rotate(-1.5deg);
+	margin-block: var(--wp--preset--spacing--40) !important;
+	width: 110%;
+	max-width: none !important;
+	margin-left: -5% !important;
+	padding-block: .9rem;
+}
+.fx-marquee__track {
+	display: flex;
+	width: max-content;
+	gap: 0;
+	font-family: var(--wp--preset--font-family--display);
+	font-weight: 600;
+	font-size: clamp(1.35rem, 4vw, 2.1rem);
+	line-height: 1;
+	white-space: nowrap;
+}
+.fx-marquee__track span { padding-inline: 1.1rem; }
+.fx-marquee__track span:nth-child(even) { color: var(--fx-coral); }
+
+/* --- Künstler ---------------------------------------------------------- */
+
+.fx-artists .wp-block-post { position: relative; }
+.fx-artists .wp-block-post-featured-image { overflow: hidden; border-radius: var(--fx-radius); margin-bottom: .9rem; }
+.fx-artists .wp-block-post-featured-image img { aspect-ratio: 4 / 5; object-fit: cover; transition: transform .6s var(--fx-ease); }
+.fx-artists .wp-block-post:hover .wp-block-post-featured-image img { transform: scale(1.05) rotate(-1deg); }
+.fx-artists .wp-block-post-title a::after { content: ""; position: absolute; inset: 0; }
+.fx-artists .wp-block-post-terms { font-size: .875rem; color: var(--wp--preset--color--muted); }
+.fx-artists .wp-block-post-terms a { color: inherit; text-decoration: none; position: relative; z-index: 1; }
+
+.fx-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.fx-chips a {
+	display: inline-block;
+	padding: .3rem .75rem;
+	border-radius: 999px;
+	background: var(--wp--preset--color--sand);
+	color: var(--fx-ink);
+	font-size: .85rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+.fx-chips .wp-block-post-terms__separator { display: none; }
+
+.fx-gallery.wp-block-gallery.has-nested-images {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: .75rem;
+}
+.fx-gallery.wp-block-gallery.has-nested-images figure.wp-block-image { width: auto !important; margin: 0 !important; }
+@media (min-width: 782px) { .fx-gallery.wp-block-gallery.has-nested-images { grid-template-columns: repeat(3, 1fr); } }
+.fx-gallery.wp-block-gallery .wp-block-image img { border-radius: var(--wp--custom--radius--small); aspect-ratio: 1; object-fit: cover; }
+
+/* --- Öffnungszeiten-Tabelle (Shortcode) ------------------------------- */
+
+.fx-hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.fx-hours th, .fx-hours td { padding: .6rem 0; border-bottom: 1px dashed var(--fx-line); text-align: left; font-weight: 500; }
+.fx-hours td { text-align: right; }
+.fx-hours tr.is-today th, .fx-hours tr.is-today td { font-weight: 800; color: var(--wp--preset--color--coral-dark); }
+.fx-hours .is-closed { color: var(--wp--preset--color--muted); }
+
+.fx-contact { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
+.fx-contact, .fx-hours { margin-block-start: 1rem; }
+.fx-stretch a { color: inherit; text-decoration: none; }
+h2.fx-stretch a, h3.fx-stretch a { color: var(--fx-ink); }
+p.fx-stretch a { color: var(--wp--preset--color--coral-dark); }
+.fx-contact a { color: inherit; text-decoration: none; font-weight: 700; }
+.fx-contact a:hover { color: var(--wp--preset--color--coral-dark); }
+
+/* --- FAQ (core/details) ------------------------------------------------ */
+
+.wp-block-details summary {
+	cursor: pointer;
+	list-style: none;
+	font-weight: 700;
+	font-size: 1.1rem;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+}
+.wp-block-details summary::-webkit-details-marker { display: none; }
+.wp-block-details summary::after {
+	content: "+";
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 2rem; height: 2rem;
+	border-radius: 50%;
+	background: var(--wp--preset--color--sand);
+	font-size: 1.3rem;
+	transition: transform .3s var(--fx-ease), background .3s;
+}
+.wp-block-details[open] summary::after { transform: rotate(45deg); background: var(--fx-coral); }
+.wp-block-details > :not(summary) { margin-top: .75rem; color: #3E3734; }
+
+/* --- Mobile Action-Bar ------------------------------------------------- */
+
+.fx-actionbar { display: none; }
+@media (max-width: 781px) {
+	:root { --fx-actionbar-h: 72px; }
+	.fx-footer { padding-bottom: calc(var(--fx-actionbar-h) + 2rem + env(safe-area-inset-bottom)) !important; }
+	.fx-actionbar {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: .5rem;
+		position: fixed;
+		left: .75rem; right: .75rem;
+		bottom: calc(.75rem + env(safe-area-inset-bottom));
+		z-index: 60;
+		padding: .45rem;
+		border-radius: 999px;
+		background: var(--fx-ink);
+		box-shadow: 0 12px 30px rgb(31 27 26 / .25);
+	}
+	.fx-actionbar a {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: .15rem;
+		min-height: 52px;
+		border-radius: 999px;
+		color: var(--wp--preset--color--base);
+		font-size: .78rem;
+		font-weight: 700;
+		text-decoration: none;
+	}
+	.fx-actionbar a:first-child { background: var(--fx-coral); color: var(--fx-ink); }
+	.fx-actionbar svg { width: 20px; height: 20px; }
+}
+
+/* --- Footer ------------------------------------------------------------ */
+
+.fx-footer a { color: inherit; text-decoration: none; }
+.fx-footer a:hover { color: var(--fx-coral); }
+.fx-footer .fx-bigword {
+	font-family: var(--wp--preset--font-family--display);
+	font-weight: 700;
+	font-size: clamp(3.5rem, 17vw, 13rem);
+	line-height: .8;
+	letter-spacing: -.05em;
+	color: var(--fx-coral);
+	margin: 0;
+	user-select: none;
+}
+
+/* --- Häkchen-Liste ------------------------------------------------------ */
+
+.fx-checks { list-style: none; padding-left: 0; display: grid; gap: .65rem; }
+.fx-checks li { position: relative; padding-left: 2.1rem; font-weight: 600; }
+.fx-checks li::before {
+	content: "";
+	position: absolute;
+	left: 0; top: .15em;
+	width: 1.45rem; height: 1.45rem;
+	border-radius: 50%;
+	background: var(--fx-coral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F1B1A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / 62% no-repeat;
+}
+
+/* --- Footer-Feinheiten -------------------------------------------------- */
+
+.fx-footer .fx-hours th, .fx-footer .fx-hours td { border-bottom-color: rgb(255 255 255 / .14); }
+.fx-footer .fx-hours tr.is-today th, .fx-footer .fx-hours tr.is-today td { color: var(--fx-coral); }
+.fx-footer .fx-hours .is-closed { color: rgb(255 251 246 / .55); }
+.fx-footer .fx-status { background: rgb(255 255 255 / .1); color: var(--wp--preset--color--base); }
+
+/* --- Mobile-Feinschliff ------------------------------------------------- */
+
+@media (max-width: 781px) {
+	.fx-hero-media { max-width: 420px; margin-inline: auto; }
+	.fx-hero h1 { font-size: clamp(2.4rem, 11vw, 3.2rem); }
+}
+
+/* --- Bewegung ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+	.fx-marquee__track { animation: fx-marquee 28s linear infinite; }
+	.fx-marquee:hover .fx-marquee__track { animation-play-state: paused; }
+
+	.fx-badge svg .fx-badge-ring { transform-origin: 50% 50%; animation: fx-spin 18s linear infinite; }
+
+	.fx-status.is-open::before { animation: fx-pulse 2s infinite; }
+
+	.is-style-blob img { animation: fx-blob 14s ease-in-out infinite alternate; }
+
+	.fx-scribble em, .fx-scribble mark { animation: fx-draw 1.1s .35s var(--fx-ease) both; }
+
+	.fx-hero .fx-rise > * { animation: fx-rise .8s var(--fx-ease) both; }
+	.fx-hero .fx-rise > *:nth-child(2) { animation-delay: .08s; }
+	.fx-hero .fx-rise > *:nth-child(3) { animation-delay: .16s; }
+	.fx-hero .fx-rise > *:nth-child(4) { animation-delay: .24s; }
+	.fx-hero .fx-rise > *:nth-child(5) { animation-delay: .32s; }
+
+	/* Scroll-Reveal ohne JavaScript; Browser ohne Support zeigen einfach alles an. */
+	@supports (animation-timeline: view()) {
+		.fx-reveal > *,
+		.fx-artists .wp-block-post {
+			animation: fx-rise linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 45%;
+		}
+	}
+}
+
+@keyframes fx-marquee { to { transform: translateX(-50%); } }
+@keyframes fx-spin { to { transform: rotate(360deg); } }
+@keyframes fx-pulse {
+	0% { box-shadow: 0 0 0 0 rgb(31 138 91 / .55); }
+	70% { box-shadow: 0 0 0 9px rgb(31 138 91 / 0); }
+	100% { box-shadow: 0 0 0 0 rgb(31 138 91 / 0); }
+}
+@keyframes fx-blob {
+	0% { border-radius: 62% 38% 46% 54% / 48% 44% 56% 52%; }
+	50% { border-radius: 42% 58% 60% 40% / 56% 38% 62% 44%; }
+	100% { border-radius: 52% 48% 38% 62% / 40% 58% 42% 60%; }
+}
+@keyframes fx-draw { from { background-size: 0% .32em; } to { background-size: 100% .32em; } }
+@keyframes fx-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+/* --- Editor: Effekte, die dort stören, abschalten ---------------------- */
+
+.editor-styles-wrapper .fx-header { position: relative; }
+.editor-styles-wrapper .fx-actionbar { display: none !important; }
+.editor-styles-wrapper .fx-reveal > *,
+.editor-styles-wrapper .fx-artists .wp-block-post { animation: none !important; opacity: 1 !important; }

@@ -281,6 +281,18 @@ body:has(.wp-block-navigation__responsive-container.is-menu-open) .fx-actionbar 
 .fx-portrait--empty a { display: grid; place-items: center; width: 100%; height: 100%; text-decoration: none; }
 .fx-portrait--empty span { font-family: var(--wp--preset--font-family--display); font-weight: 600; font-size: clamp(2.5rem, 7vw, 4.5rem); color: var(--wp--preset--color--muted); }
 
+/* Team */
+.fx-role:empty { display: none; }
+.fx-role { margin: 0; font-size: .9rem; font-weight: 700; color: var(--wp--preset--color--coral-dark); }
+.fx-artist-head .fx-role { font-size: 1.15rem; margin-block: -.25rem .5rem; }
+.fx-chips.is-static span {
+	display: inline-block; padding: .5rem 1.05rem; border-radius: 999px; border: 2px solid var(--fx-ink);
+	background: var(--wp--preset--color--blush); font-size: 1rem; font-weight: 700;
+}
+.fx-chips.is-static span:nth-child(3n+2) { background: var(--wp--preset--color--mint); }
+.fx-chips.is-static span:nth-child(3n+3) { background: var(--wp--preset--color--lilac); }
+.fx-team-contact { gap: .6rem; }
+
 /* Einzelseite */
 .fx-artist-head .fx-portrait { max-width: min(420px, 78%); margin-inline: auto; }
 @media (max-width: 781px) { .fx-artist-head .fx-portrait { max-width: 260px; } }

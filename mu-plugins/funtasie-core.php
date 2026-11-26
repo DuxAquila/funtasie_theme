@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Funtasie Core
  * Description: Fachlogik für funtasie-tattoo.de – Künstler, Studio-Daten, SEO, Upload-Limits, Hardening, SMTP. Theme-unabhängig.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Requires PHP: 8.1
  */
 
@@ -307,7 +307,7 @@ final class Funtasie_Core
     /** Künstler im Query-Loop-Block nach „Reihenfolge“ sortieren. */
     public static function artist_query_order(array $query, WP_Block $block): array
     {
-        if (($query['post_type'] ?? '') === 'artist') {
+        if (in_array($query['post_type'] ?? '', ['artist', 'team'], true)) {
             $query['orderby'] = ['menu_order' => 'ASC', 'title' => 'ASC'];
             unset($query['order']);
         }
@@ -316,7 +316,7 @@ final class Funtasie_Core
 
     public static function artist_archive_order(WP_Query $q): void
     {
-        if (!is_admin() && $q->is_main_query() && ($q->is_post_type_archive('artist') || $q->is_tax('style'))) {
+        if (!is_admin() && $q->is_main_query() && ($q->is_post_type_archive(['artist', 'team']) || $q->is_tax('style'))) {
             $q->set('orderby', ['menu_order' => 'ASC', 'title' => 'ASC']);
             $q->set('posts_per_page', 50);
         }
@@ -328,6 +328,14 @@ final class Funtasie_Core
 
     public static function register_shortcodes(): void
     {
+        // Shortcode-Blöcke sofort beim Rendern auflösen. Sonst laufen sie erst über das fertige
+        // Template – dann zeigt jeder Eintrag in einer Abfrage-Schleife die Daten des ersten Beitrags.
+        // (Gilt für Seiteninhalte; in Templates führt WordPress Shortcodes schon vor den Blöcken aus –
+        // dort werden Felder pro Eintrag deshalb über Block-Bindungen ausgegeben.)
+        add_filter('render_block_core/shortcode', static fn(string $html): string => do_shortcode(
+            preg_replace('#^\s*<p>\s*(\[[^\]]+\])\s*</p>\s*$#', '$1', $html) ?? $html
+        ));
+
         add_shortcode('studio_status', [self::class, 'sc_status']);
         add_shortcode('studio_hours', [self::class, 'sc_hours']);
         add_shortcode('studio_contact', [self::class, 'sc_contact']);
@@ -594,3 +602,186 @@ final class Funtasie_Core
 }
 
 Funtasie_Core::boot();
+
+/**
+ * Team: Festangestellte – Piercing, Empfang, Shop-Management, Ausbildung, Azubis
+ * und festangestellte Tattoo-Artists. Eigene Übersicht /team/ und Einzelseite mit Kontakt.
+ */
+final class Funtasie_Team
+{
+    private const FIELDS = ['role', 'focus', 'email', 'phone', 'instagram', 'artist_id'];
+
+    public static function boot(): void
+    {
+        add_action('init', [self::class, 'register']);
+        add_action('init', [self::class, 'shortcodes']);
+        add_action('add_meta_boxes', [self::class, 'meta_box']);
+        add_action('save_post_team', [self::class, 'save']);
+        add_filter('wp_insert_post_data', [self::class, 'menu_order']);
+        add_filter('manage_team_posts_columns', static fn(array $c): array => array_slice($c, 0, 2, true) + ['team_role' => 'Rolle'] + array_slice($c, 2, null, true));
+        add_action('manage_team_posts_custom_column', static function (string $col, int $id): void {
+            if ($col === 'team_role') {
+                echo esc_html((string) get_post_meta($id, 'role', true));
+            }
+        }, 10, 2);
+    }
+
+    public static function register(): void
+    {
+        register_post_type('team', [
+            'labels' => [
+                'name'                  => 'Team',
+                'singular_name'         => 'Team-Mitglied',
+                'add_new'               => 'Person hinzufügen',
+                'add_new_item'          => 'Neue Person hinzufügen',
+                'edit_item'             => 'Person bearbeiten',
+                'all_items'             => 'Ganzes Team',
+                'menu_name'             => 'Team',
+                'featured_image'        => 'Porträtfoto',
+                'set_featured_image'    => 'Porträtfoto festlegen',
+                'remove_featured_image' => 'Porträtfoto entfernen',
+                'use_featured_image'    => 'Als Porträtfoto verwenden',
+            ],
+            'public'        => true,
+            'show_in_rest'  => true,
+            'menu_icon'     => 'dashicons-groups',
+            'menu_position' => 5,
+            'has_archive'   => 'team',
+            'rewrite'       => ['slug' => 'team', 'with_front' => false],
+            'supports'      => ['title', 'editor', 'thumbnail', 'revisions'],
+            'template'      => [
+                ['core/paragraph', ['placeholder' => 'Wer bist du, was machst du bei Funtasie, worin bist du richtig gut? Aufgaben, Schwerpunkte, ein bisschen Persönliches …']],
+            ],
+        ]);
+
+        $text = static fn(string $label): array => [
+            'type' => 'string', 'single' => true, 'show_in_rest' => true, 'description' => $label,
+            'auth_callback' => static fn(): bool => current_user_can('edit_posts'),
+        ];
+        register_post_meta('team', 'role', $text('Rolle') + ['sanitize_callback' => 'sanitize_text_field']);
+        register_post_meta('team', 'focus', $text('Schwerpunkte') + ['sanitize_callback' => 'sanitize_text_field']);
+        register_post_meta('team', 'email', $text('E-Mail') + ['sanitize_callback' => 'sanitize_email']);
+        register_post_meta('team', 'phone', $text('Telefon') + ['sanitize_callback' => 'sanitize_text_field']);
+        register_post_meta('team', 'instagram', $text('Instagram') + ['sanitize_callback' => [Funtasie_Core::class, 'sanitize_handle']]);
+        register_post_meta('team', 'artist_id', [
+            'type' => 'integer', 'single' => true, 'show_in_rest' => true, 'sanitize_callback' => 'absint',
+            'auth_callback' => static fn(): bool => current_user_can('edit_posts'),
+        ]);
+    }
+
+    public static function meta_box(): void
+    {
+        add_meta_box('funtasie-team', 'Steckbrief', static function (WP_Post $post): void {
+            wp_nonce_field('funtasie_team', 'funtasie_team_nonce');
+            $v = static fn(string $k): string => esc_attr((string) get_post_meta($post->ID, $k, true));
+            $row = static function (string $key, string $label, string $placeholder, string $type = 'text', string $hint = '') use ($v): void {
+                printf(
+                    '<p><label for="ft-%1$s"><strong>%2$s</strong></label><br><input id="ft-%1$s" type="%3$s" name="funtasie_team[%1$s]" value="%4$s" class="widefat" placeholder="%5$s">%6$s</p>',
+                    esc_attr($key), esc_html($label), esc_attr($type), $v($key), esc_attr($placeholder),
+                    $hint !== '' ? '<span class="description">' . esc_html($hint) . '</span>' : ''
+                );
+            };
+            $row('role', 'Rolle', 'z. B. Piercerin, Empfang, Auszubildende');
+            $row('focus', 'Schwerpunkte', 'z. B. Ohrpiercings, Beratung, Schmuckwechsel', 'text', 'Mit Komma trennen – wird als Chips angezeigt.');
+            $row('email', 'E-Mail', 'name@funtasie-tattoo.de', 'email');
+            $row('phone', 'Telefon', '040 …', 'tel');
+            $row('instagram', 'Instagram-Name', 'ohne @');
+
+            $artists = get_posts(['post_type' => 'artist', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC', 'post_status' => ['publish', 'draft']]);
+            $current = (int) get_post_meta($post->ID, 'artist_id', true);
+            echo '<p><label for="ft-artist_id"><strong>Künstlerprofil</strong></label><br><select id="ft-artist_id" name="funtasie_team[artist_id]" class="widefat"><option value="0">– keins –</option>';
+            foreach ($artists as $a) {
+                printf('<option value="%d"%s>%s</option>', $a->ID, selected($current, $a->ID, false), esc_html($a->post_title));
+            }
+            echo '</select><span class="description">Nur für Tattoo-Artists: verlinkt Galerie & Stile.</span></p>';
+
+            printf(
+                '<p><label for="ft-order"><strong>Reihenfolge</strong></label><br><input id="ft-order" type="number" name="funtasie_team_order" value="%d" class="small-text" min="0" step="1"> <span class="description">kleinere Zahl = weiter vorne</span></p>',
+                (int) $post->menu_order
+            );
+            echo '<p class="description">E-Mail und Telefon erscheinen öffentlich auf der Seite der Person – nur mit deren Einverständnis eintragen.</p>';
+        }, 'team', 'side', 'high');
+    }
+
+    private static function nonce_ok(): bool
+    {
+        return isset($_POST['funtasie_team_nonce'])
+            && wp_verify_nonce(sanitize_key(wp_unslash($_POST['funtasie_team_nonce'])), 'funtasie_team');
+    }
+
+    public static function menu_order(array $data): array
+    {
+        if ($data['post_type'] === 'team' && isset($_POST['funtasie_team_order']) && self::nonce_ok()) {
+            $data['menu_order'] = max(0, (int) $_POST['funtasie_team_order']);
+        }
+        return $data;
+    }
+
+    public static function save(int $post_id): void
+    {
+        if (!self::nonce_ok() || (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) || !current_user_can('edit_post', $post_id)) {
+            return;
+        }
+        $in = is_array($_POST['funtasie_team'] ?? null) ? wp_unslash($_POST['funtasie_team']) : [];
+        foreach (self::FIELDS as $key) {
+            // sanitize_callback aus register_post_meta greift automatisch
+            update_post_meta($post_id, $key, $key === 'artist_id' ? absint($in[$key] ?? 0) : (string) ($in[$key] ?? ''));
+        }
+    }
+
+    /* --- Ausgabe ------------------------------------------------------- */
+
+    public static function shortcodes(): void
+    {
+        add_shortcode('team_role', [self::class, 'sc_role']);
+        add_shortcode('team_focus', [self::class, 'sc_focus']);
+        add_shortcode('team_contact', [self::class, 'sc_contact']);
+    }
+
+    private static function meta(string $key): string
+    {
+        return trim((string) get_post_meta((int) get_the_ID(), $key, true));
+    }
+
+    public static function sc_role(): string
+    {
+        $role = self::meta('role');
+        return $role === '' ? '' : '<div class="fx-role">' . esc_html($role) . '</div>';
+    }
+
+    public static function sc_focus(): string
+    {
+        $items = array_filter(array_map('trim', explode(',', self::meta('focus'))));
+        if (!$items) {
+            return '';
+        }
+        $chips = array_map(static fn(string $i): string => '<span>' . esc_html($i) . '</span>', $items);
+        return '<div class="fx-chips is-large is-static">' . implode('', $chips) . '</div>';
+    }
+
+    public static function sc_contact(): string
+    {
+        // $href wird vom Aufrufer bereits escaped übergeben
+        $btn = static fn(string $href, string $label, string $style = 'outline', bool $ext = false): string => sprintf(
+            '<div class="wp-block-button is-style-%s"><a class="wp-block-button__link wp-element-button" href="%s"%s>%s</a></div>',
+            esc_attr($style), $href, $ext ? ' target="_blank" rel="noopener"' : '', esc_html($label)
+        );
+        $out = [];
+        if (($mail = self::meta('email')) !== '') {
+            $out[] = $btn('mailto:' . antispambot(sanitize_email($mail)), 'E-Mail schreiben', 'coral');
+        }
+        if (($phone = self::meta('phone')) !== '') {
+            $out[] = $btn(esc_attr('tel:' . preg_replace('/[^\d+]/', '', $phone)), 'Anrufen · ' . $phone);
+        }
+        if (($ig = self::meta('instagram')) !== '') {
+            $out[] = $btn(esc_url("https://www.instagram.com/{$ig}/"), '@' . $ig, 'outline', true);
+        }
+        $artist = (int) self::meta('artist_id');
+        if ($artist && get_post_status($artist) === 'publish') {
+            $out[] = $btn(esc_url((string) get_permalink($artist)), 'Arbeiten & Stile ansehen →');
+        }
+        return $out ? '<div class="wp-block-buttons fx-team-contact">' . implode('', $out) . '</div>' : '';
+    }
+}
+
+Funtasie_Team::boot();

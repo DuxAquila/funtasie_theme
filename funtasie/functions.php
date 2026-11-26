@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 defined('ABSPATH') || exit;
 
-const FUNTASIE_VERSION = '1.1.1';
+const FUNTASIE_VERSION = '1.2.0';
 
 add_action('after_setup_theme', static function (): void {
     add_theme_support('editor-styles');
@@ -66,7 +66,7 @@ SVG;
 add_filter('render_block_core/post-featured-image', static function (string $html, array $block, WP_Block $instance): string {
     $class = (string) ($block['attrs']['className'] ?? '');
     $post_id = (int) ($instance->context['postId'] ?? 0);
-    if (trim($html) !== '' || !str_contains($class, 'fx-portrait') || !$post_id || is_singular('artist') && $post_id === get_queried_object_id()) {
+    if (trim($html) !== '' || !str_contains($class, 'fx-portrait') || !$post_id || (is_singular() && $post_id === get_queried_object_id())) {
         return $html;
     }
     $title = get_the_title($post_id);

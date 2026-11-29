@@ -38,8 +38,13 @@
 				},
 				{
 					"slug": "coral",
-					"name": "Neongrün",
-					"color": "#5FE63C"
+					"name": "Moosgrün",
+					"color": "#4F7A4B"
+				},
+				{
+					"slug": "green-light",
+					"name": "Moosgrün hell",
+					"color": "#8DB888"
 				},
 				{
 					"slug": "coral-dark",
@@ -221,7 +226,7 @@
 				{
 					"slug": "pop",
 					"name": "Glow",
-					"shadow": "0 0 0 1px #D7B25E, 0 0 28px rgb(95 230 60 / 0.25)"
+					"shadow": "0 0 0 1px #D7B25E, 0 0 28px rgb(79 122 75 / 0.35)"
 				}
 			]
 		},
@@ -298,14 +303,14 @@
 				},
 				":hover": {
 					"color": {
-						"text": "var(--wp--preset--color--coral)"
+						"text": "var(--wp--preset--color--green-light)"
 					}
 				}
 			},
 			"button": {
 				"color": {
 					"background": "var(--wp--preset--color--coral)",
-					"text": "var(--wp--preset--color--base)"
+					"text": "#FFFFFF"
 				},
 				"border": {
 					"radius": "6px",
@@ -336,7 +341,7 @@
 				},
 				":focus": {
 					"outline": {
-						"color": "var(--wp--preset--color--coral)",
+						"color": "var(--wp--preset--color--green-light)",
 						"offset": "3px",
 						"style": "solid",
 						"width": "2px"

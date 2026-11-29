@@ -462,7 +462,14 @@ final class Funtasie_Core
         if ($img) {
             printf('<meta property="og:image" content="%s">' . "\n", esc_url($img));
         }
-        echo '<meta name="theme-color" content="#FFFBF6">' . "\n";
+        // Browserleisten-Farbe = Hintergrundfarbe des aktiven Themes (hell oder Black)
+        $bg = '#FFFBF6';
+        foreach ((array) wp_get_global_settings(['color', 'palette', 'theme']) as $c) {
+            if (($c['slug'] ?? '') === 'base') {
+                $bg = (string) $c['color'];
+            }
+        }
+        printf('<meta name="theme-color" content="%s">' . "\n", esc_attr($bg));
     }
 
     public static function json_ld(): void

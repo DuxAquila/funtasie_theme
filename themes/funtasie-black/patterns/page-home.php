@@ -12,6 +12,8 @@
 ?>
 <!-- wp:pattern {"slug":"funtasie/hero"} /-->
 
+<!-- wp:pattern {"slug":"funtasie/wholesale"} /-->
+
 <!-- wp:pattern {"slug":"funtasie/marquee"} /-->
 
 <!-- wp:pattern {"slug":"funtasie/services"} /-->
@@ -23,5 +25,3 @@
 <!-- wp:pattern {"slug":"funtasie/faq"} /-->
 
 <!-- wp:pattern {"slug":"funtasie/contact"} /-->
-
-<!-- wp:pattern {"slug":"funtasie/shops"} /-->

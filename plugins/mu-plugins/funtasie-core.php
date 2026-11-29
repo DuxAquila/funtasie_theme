@@ -53,7 +53,6 @@ final class Funtasie_Core
             'instagram' => '',
             'facebook'  => 'https://www.facebook.com/funtasieHH',
             'maps_url'  => '',
-            'shop_b2c'  => 'https://dark-roses.com',
             'shop_b2b'  => 'https://funtasie-collection.de',
             'hours'     => [
                 1 => ['10:00', '18:00'],
@@ -103,7 +102,7 @@ final class Funtasie_Core
             $out[$key] = sanitize_text_field((string) ($input[$key] ?? ''));
         }
         $out['email'] = sanitize_email((string) ($input['email'] ?? ''));
-        foreach (['instagram', 'facebook', 'maps_url', 'shop_b2c', 'shop_b2b'] as $key) {
+        foreach (['instagram', 'facebook', 'maps_url', 'shop_b2b'] as $key) {
             $out[$key] = esc_url_raw((string) ($input[$key] ?? ''));
         }
 
@@ -167,8 +166,7 @@ final class Funtasie_Core
                     $field('instagram', 'Instagram (URL)', 'url');
                     $field('facebook', 'Facebook (URL)', 'url');
                     $field('maps_url', 'Routen-Link (leer = OpenStreetMap)', 'url');
-                    $field('shop_b2c', 'Shop Endkunden (URL)', 'url');
-                    $field('shop_b2b', 'Shop Händler (URL)', 'url');
+                    $field('shop_b2b', 'Großhandels-Shop (URL)', 'url');
                     ?>
                 </table>
                 <?php submit_button('Speichern'); ?>

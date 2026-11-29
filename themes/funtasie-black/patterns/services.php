@@ -66,11 +66,11 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Riesige Auswahl direkt im Studio – aus rund 20 Jahren Erfahrung im Piercingschmuck-Großhandel. Online gibt's noch mehr.</p>
+<p>Riesige Auswahl direkt im Studio – aus rund 20 Jahren Erfahrung im Piercingschmuck-Großhandel. Wir beraten dich gern, was zu dir passt.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph {"className":"fx-stretch","style":{"typography":{"fontWeight":"800"}}} -->
-<p class="fx-stretch" style="font-weight:800"><a href="https://dark-roses.com">Zum Shop →</a></p>
+<p class="fx-stretch" style="font-weight:800"><a href="#kontakt">Vorbeikommen →</a></p>
 <!-- /wp:paragraph --></div>
 <!-- /wp:group -->
 </div>

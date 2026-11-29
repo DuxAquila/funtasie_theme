@@ -2,7 +2,9 @@
 /**
  * Plugin Name: Funtasie Core
  * Description: Fachlogik für funtasie-tattoo.de – Künstler, Studio-Daten, SEO, Upload-Limits, Hardening, SMTP. Theme-unabhängig.
- * Version: 1.3.0
+ * Version: 1.3.1
+ * Author: DuxAquila
+ * Author URI: https://duxaquila.de/
  * Requires PHP: 8.1
  */
 
@@ -71,7 +73,7 @@ final class Funtasie_Core
         $saved = get_option(self::OPTION, []);
         $data = array_replace(self::defaults(), is_array($saved) ? $saved : []);
         if ($data['maps_url'] === '') {
-            $data['maps_url'] = 'https://www.openstreetmap.org/search?query=' . rawurlencode("{$data['street']}, {$data['zip']} {$data['city']}");
+            $data['maps_url'] = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode("{$data['name']}, {$data['street']}, {$data['zip']} {$data['city']}");
         }
         return $data;
     }
@@ -165,7 +167,7 @@ final class Funtasie_Core
                     <?php
                     $field('instagram', 'Instagram (URL)', 'url');
                     $field('facebook', 'Facebook (URL)', 'url');
-                    $field('maps_url', 'Routen-Link (leer = OpenStreetMap)', 'url');
+                    $field('maps_url', 'Routen-Link (leer = Google Maps)', 'url');
                     $field('shop_b2b', 'Großhandels-Shop (URL)', 'url');
                     ?>
                 </table>

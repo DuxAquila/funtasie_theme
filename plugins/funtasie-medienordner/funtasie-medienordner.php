@@ -5,7 +5,8 @@
  * Version: 1.0.0
  * Requires at least: 6.6
  * Requires PHP: 8.1
- * Author: Andy
+ * Author: DuxAquila
+ * Author URI: https://duxaquila.de/
  * Text Domain: funtasie-medienordner
  */
 

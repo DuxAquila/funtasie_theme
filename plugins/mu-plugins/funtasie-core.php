@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Funtasie Core
  * Description: Fachlogik für funtasie-tattoo.de – Künstler, Studio-Daten, SEO, Upload-Limits, Hardening, SMTP. Theme-unabhängig.
- * Version: 1.3.1
+ * Version: 1.3.2
  * Author: DuxAquila
  * Author URI: https://duxaquila.de/
  * Requires PHP: 8.1
@@ -24,6 +24,8 @@ final class Funtasie_Core
         add_action('init', [self::class, 'register_shortcodes']);
         add_action('admin_menu', [self::class, 'admin_page']);
         add_action('admin_init', [self::class, 'register_setting']);
+        add_action('update_option_' . self::OPTION, [self::class, 'purge_cache']);
+        add_action('add_option_' . self::OPTION, [self::class, 'purge_cache']);
         add_action('add_meta_boxes', [self::class, 'artist_meta_box']);
         add_action('save_post_artist', [self::class, 'save_artist_meta']);
         add_filter('wp_insert_post_data', [self::class, 'artist_menu_order']);
@@ -82,6 +84,15 @@ final class Funtasie_Core
     private static function open_hours(): array
     {
         return array_filter(self::data()['hours'], static fn($h): bool => is_array($h) && $h[0] !== '' && $h[1] !== '');
+    }
+
+    /** Studio-Daten stehen auf jeder Seite (Footer, Status, Route) – nach dem Speichern Seiten-Cache leeren. */
+    public static function purge_cache(): void
+    {
+        if (function_exists('wp_cache_clear_cache')) {
+            wp_cache_clear_cache(); // WP Super Cache
+        }
+        do_action('cache_enabler_clear_complete_cache'); // Cache Enabler, falls mal gewechselt wird
     }
 
     public static function register_setting(): void

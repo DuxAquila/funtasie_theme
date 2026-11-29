@@ -1,0 +1,95 @@
+/* Funtasie Medienordner – Ordnerleiste in Medien → Mediathek */
+
+.fmf-bar {
+	margin: 16px 0 8px;
+	padding: 12px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+}
+.fmf-tree {
+	display: grid;
+	gap: 6px;
+}
+.fmf-group {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+.fmf-group + .fmf-group { padding-top: 6px; border-top: 1px dashed #f0f0f1; }
+.fmf-folder.depth-1 { font-weight: 600; }
+.fmf-folder {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 10px;
+	border: 1px solid #dcdcde;
+	border-radius: 999px;
+	background: #f6f7f7;
+	color: #1d2327;
+	text-decoration: none;
+	font-size: 13px;
+	line-height: 1.4;
+}
+.fmf-folder:hover,
+.fmf-folder:focus { border-color: #2271b1; color: #2271b1; }
+.fmf-folder.is-current {
+	background: #2271b1;
+	border-color: #2271b1;
+	color: #fff;
+}
+.fmf-icon {
+	width: 14px;
+	height: 11px;
+	border-radius: 2px 3px 3px 3px;
+	background: currentColor;
+	opacity: .55;
+	position: relative;
+}
+.fmf-icon::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: -3px;
+	width: 6px;
+	height: 3px;
+	border-radius: 2px 2px 0 0;
+	background: inherit;
+}
+.fmf-count {
+	min-width: 18px;
+	padding: 0 6px;
+	border-radius: 999px;
+	background: rgb(0 0 0 / .08);
+	font-size: 11px;
+	text-align: center;
+}
+.fmf-folder.is-current .fmf-count { background: rgb(255 255 255 / .25); }
+
+/* Unterordner etwas zurückgenommen, damit die Hauptordner auffallen */
+.fmf-folder.depth-2,
+.fmf-folder.depth-3,
+.fmf-folder.depth-4 { font-size: 12px; background: #fff; }
+.fmf-folder.depth-2::before { content: "↳"; opacity: .4; }
+.fmf-folder.depth-3::before,
+.fmf-folder.depth-4::before { content: "↳↳"; opacity: .4; }
+
+.fmf-tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid #f0f0f1;
+}
+.fmf-tools select { margin-left: 6px; max-width: 260px; }
+
+/* Rasteransicht: Filter neben den Standardfiltern */
+.media-toolbar-secondary .fmf-grid-filter { max-width: 220px; }
+
+@media (max-width: 782px) {
+	.fmf-group { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+	.fmf-folder { flex: none; }
+}

@@ -1,0 +1,53 @@
+<!-- wp:template-part {"slug":"header","tagName":"header","className":"fx-header"} /-->
+
+<!-- wp:group {"tagName":"main","align":"full","style":{"spacing":{"margin":{"top":"0","bottom":"0"},"padding":{"bottom":"var:preset|spacing|60"}}},"layout":{"type":"constrained"}} -->
+<main class="wp-block-group alignfull" style="margin-top:0;margin-bottom:0;padding-bottom:var(--wp--preset--spacing--60)"><!-- wp:group {"align":"full","className":"fx-hero fx-hero--wide","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|50"}}},"layout":{"type":"constrained","contentSize":"1240px"}} -->
+<div class="wp-block-group alignfull fx-hero fx-hero--wide" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--50)"><!-- wp:paragraph {"className":"is-style-eyebrow"} -->
+<p class="is-style-eyebrow">Neues aus dem Studio</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":1,"className":"fx-scribble"} -->
+<h1 class="wp-block-heading fx-scribble"><em>Aktuelles</em></h1>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"fontSize":"large"} -->
+<p class="has-large-font-size">Aktionen, Gastkünstler, Messen und alles, was bei Funtasie gerade los ist.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:query {"queryId":20,"query":{"inherit":true,"perPage":12},"align":"wide","className":"fx-posts"} -->
+<div class="wp-block-query alignwide fx-posts"><!-- wp:post-template {"layout":{"type":"grid","columnCount":3,"minimumColumnWidth":"18rem"}} -->
+<!-- wp:group {"className":"is-style-card fx-post-card fx-has-link","style":{"spacing":{"padding":{"top":"0","bottom":"var:preset|spacing|40","left":"0","right":"0"},"blockGap":"0.6rem"},"dimensions":{"minHeight":"100%"}},"layout":{"type":"default"}} -->
+<div class="wp-block-group is-style-card fx-post-card fx-has-link" style="min-height:100%;padding-top:0;padding-right:0;padding-bottom:var(--wp--preset--spacing--40);padding-left:0"><!-- wp:post-featured-image {"aspectRatio":"16/10"} /-->
+
+<!-- wp:group {"className":"fx-post-card__body","layout":{"type":"default"}} -->
+<div class="wp-block-group fx-post-card__body"><!-- wp:post-date {"format":"j. F Y","className":"fx-post-date"} /-->
+
+<!-- wp:post-title {"isLink":true,"className":"fx-stretch","fontSize":"large"} /-->
+
+<!-- wp:post-excerpt {"excerptLength":24} /-->
+
+<!-- wp:paragraph {"className":"fx-more"} -->
+<p class="fx-more">Weiterlesen →</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+<!-- /wp:post-template -->
+
+<!-- wp:query-pagination {"paginationArrow":"arrow","layout":{"type":"flex","justifyContent":"space-between"},"style":{"spacing":{"margin":{"top":"var:preset|spacing|50"}}}} -->
+<!-- wp:query-pagination-previous {"label":"Neuere Beiträge"} /-->
+
+<!-- wp:query-pagination-numbers /-->
+
+<!-- wp:query-pagination-next {"label":"Ältere Beiträge"} /-->
+<!-- /wp:query-pagination -->
+
+<!-- wp:query-no-results -->
+<!-- wp:paragraph {"fontSize":"large"} -->
+<p class="has-large-font-size">Hier gibt es bald Neuigkeiten. Bis dahin findest du uns auf Instagram.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:query-no-results --></div>
+<!-- /wp:query --></main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Funtasie Core
  * Description: Fachlogik für funtasie-tattoo.de – Künstler, Studio-Daten, SEO, Upload-Limits, Hardening, SMTP. Theme-unabhängig.
- * Version: 1.2.0
+ * Version: 1.3.0
  * Requires PHP: 8.1
  */
 
@@ -32,6 +32,7 @@ final class Funtasie_Core
         add_filter('document_title_separator', static fn(): string => '·');
 
         self::uploads();
+        self::svg();
         self::hardening();
         self::smtp();
     }
@@ -525,6 +526,59 @@ final class Funtasie_Core
             unset($sizes['1536x1536'], $sizes['2048x2048']);
             return $sizes;
         });
+    }
+
+    /* ---------------------------------------------------------------------
+     * SVG-Uploads – nur für Administratoren, mit Sicherheitsprüfung
+     * Redakteure (Studio) dürfen weiterhin keine SVGs hochladen.
+     * ------------------------------------------------------------------- */
+
+    private static function svg(): void
+    {
+        add_filter('upload_mimes', static function (array $mimes): array {
+            if (current_user_can('manage_options')) {
+                $mimes['svg'] = 'image/svg+xml';
+            }
+            return $mimes;
+        });
+
+        // WordPress erkennt den Dateityp sonst je nach Server nicht als SVG.
+        add_filter('wp_check_filetype_and_ext', static function (array $data, string $file, string $filename): array {
+            if (str_ends_with(strtolower($filename), '.svg') && current_user_can('manage_options')) {
+                $data['ext'] = 'svg';
+                $data['type'] = 'image/svg+xml';
+                $data['proper_filename'] = $filename;
+            }
+            return $data;
+        }, 10, 3);
+
+        // Gefährliche Inhalte ablehnen: Skripte, Event-Handler, javascript:-Links, eingebettete Fremdinhalte.
+        $check = static function (array $file): array {
+            if (!str_ends_with(strtolower((string) $file['name']), '.svg')) {
+                return $file;
+            }
+            $svg = (string) file_get_contents((string) $file['tmp_name']);
+            $bad = '~<\s*script|<\s*foreignObject|<\s*iframe|<\s*embed|<\s*object|\son[a-z]+\s*=|javascript\s*:|<!ENTITY|xlink:href\s*=\s*["\']\s*(?!#)|href\s*=\s*["\']\s*(?!#)~i';
+            if (!str_contains($svg, '<svg') || preg_match($bad, $svg)) {
+                $file['error'] = 'Diese SVG-Datei enthält Skripte oder externe Verweise und wurde aus Sicherheitsgründen abgelehnt.';
+            }
+            return $file;
+        };
+        add_filter('wp_handle_upload_prefilter', $check);
+        add_filter('wp_handle_sideload_prefilter', $check);
+
+        // Mediathek: SVG-Vorschau mit Breite/Höhe aus der viewBox, damit nichts auf 0 × 0 schrumpft.
+        add_filter('wp_generate_attachment_metadata', static function (array $meta, int $id): array {
+            if (get_post_mime_type($id) !== 'image/svg+xml') {
+                return $meta;
+            }
+            $svg = (string) file_get_contents((string) get_attached_file($id));
+            if (preg_match('~viewBox\s*=\s*["\']\s*[\d.\-]+[\s,]+[\d.\-]+[\s,]+([\d.]+)[\s,]+([\d.]+)~i', $svg, $m)) {
+                $meta['width'] = (int) round((float) $m[1]);
+                $meta['height'] = (int) round((float) $m[2]);
+            }
+            return $meta;
+        }, 10, 2);
     }
 
     /* ---------------------------------------------------------------------
